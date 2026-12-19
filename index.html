@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio — Charles Delierre</title>
+<style>
+:root{--bg:#faf9f6;--ink:#1c1c1c;--mut:#5c5c5c;--ac:#1f4e5f;--ya:#f2b705;--bd:#ddd}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--bd);padding:10px 20px;z-index:5}
+.brand{font:600 .8rem monospace}.brand a{color:inherit;text-decoration:none}.brand b{background:var(--ya);padding:2px 8px;margin-right:8px}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px}nav a{font:.8rem monospace;color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a.on{border-color:var(--ac);color:var(--ac)}
+main{max-width:1100px;margin:auto;padding:24px 20px 60px}
+h1{font:700 3rem Georgia,serif;margin:.2em 0}h2{font:700 1.8rem Georgia,serif;margin:.2em 0}h3{font:600 1.15rem Georgia,serif;margin:.4em 0}
+.sub{color:var(--ac);font-weight:600}.mut{color:var(--mut)}q{display:block;border-left:4px solid var(--ya);padding-left:14px;font:1.3rem Georgia,serif;margin:16px 0;quotes:none}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:16px 0}
+.card{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:16px}
+.tag{display:inline-block;background:#f6e7b4;font:.72rem monospace;padding:2px 8px;border-radius:4px}
+.num{font:700 1.9rem Georgia,serif;color:var(--ac)}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--bd);background:#fff;color:var(--ink);border-radius:8px;padding:8px 14px;text-decoration:none;display:inline-block}
+button.on,.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}input{padding:8px;border:1px solid var(--bd);border-radius:8px;min-width:220px;font:inherit}
+.dom{display:grid;gap:14px;grid-template-columns:1fr 2fr 2fr;padding:14px 0;border-top:1px solid var(--bd)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}.fb{margin-top:10px;padding:12px;background:#eef4f6;border-left:4px solid var(--ac)}
+img{max-width:100%;border:1px solid var(--bd);border-radius:6px;margin-top:10px}figure{margin:12px 0}figcaption{font-size:.8rem;color:var(--mut)}
+li{margin:4px 0}
+@media(max-width:760px){.dom{grid-template-columns:1fr}h1{font-size:2.2rem}}
+@media print{header,.bar,button,.btn{display:none}section[hidden]{display:block!important}}
+</style></head><body>
+<header><div class="brand"><a href="#accueil"><b>PORTFOLIO</b><span id="brand"></span></a></div><nav id="nav"></nav></header>
+<main id="main"></main>
+<script src="contenu.js"></script>
+<script>
+const C=CONTENU,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ul=a=>a&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+const fig=a=>(a||[]).map(i=>`<figure><img src="${esc(i.src)}" alt="${esc(i.legende)}" loading="lazy"><figcaption>${esc(i.legende)}</figcaption></figure>`).join('');
+const head=(t,i)=>`<h2>${esc(t)}</h2><p class="sub">${esc(i||'')}</p>`;
+const ids=['accueil',...C.menu.map(m=>m[0])];
+$('#brand').textContent=(C.nom+' · '+C.titre).toUpperCase();
+$('#nav').innerHTML=C.menu.map(m=>`<a href="#${m[0]}">${esc(m[1])}</a>`).join('');
+const S={};
+S.accueil=`<h1>PORTFOLIO</h1><p class="sub" style="font-size:1.3rem">${esc(C.nom)}</p><p class="mut">${esc(C.titre)}</p><q>${esc(C.accroche)}</q><p>${esc(C.intro)}</p>
+<p><a class="btn pri" href="#experiences">Explorer mes focus expérience</a> <a class="btn" href="#atelier">Atelier concepts</a> <button onclick="print()">Imprimer / PDF</button></p>
+<div class="grid">${C.chiffres.map(c=>`<div class="card"><div class="num">${esc(c.valeur)}</div><p class="mut">${esc(c.texte)}</p></div>`).join('')}</div>`;
+S.mandats=head(C.mandats.titre,C.mandats.intro)+'<div class="grid">'+C.mandats.cartes.map(o=>`<div class="card"><span class="tag">${esc(o.dates)}</span><h3>${esc(o.titre)}</h3><p>${esc(o.texte)}</p>${ul(o.points)}</div>`).join('')+'</div>';
+S.competences=head(C.competences.titre,C.competences.intro)+'<div class="bar" id="fil"></div><input id="q" placeholder="Rechercher un mot-clé (ex. Lund, IA, DELF…)"><div id="crows"></div>';
+S.experiences=head('Focus expérience','Cliquez sur une expérience pour la découvrir.')+'<div class="bar" id="etabs"></div><div id="edet"></div>';
+S.atelier=head(C.atelier.titre,C.atelier.intro)+'<div class="bar" id="stabs"></div><div id="sdet"></div>';
+S.parcours=head(C.parcours.titre,'')+'<div class="grid"><div class="card"><h3>Chronologie</h3>'+C.parcours.chronologie.map(r=>`<p><span class="tag">${esc(r[0])}</span> ${esc(r[1])}</p>`).join('')+'</div><div class="card"><h3>Formation</h3>'+ul(C.parcours.formation)+`<h3>Contact</h3><p><a href="mailto:${esc(C.parcours.contact.email)}">${esc(C.parcours.contact.email)}</a><br><a href="${esc(C.parcours.contact.linkedin)}">LinkedIn</a></p></div></div>`;
+$('#main').innerHTML=ids.map(i=>`<section id="${i}" hidden>${S[i]}</section>`).join('')+'<p class="mut">© 2026 Charles Delierre</p>';
+let dom='tous';
+function comp(){const q=$('#q').value.toLowerCase(),d=C.competences.domaines.filter(x=>(dom==='tous'||x.id===dom)&&JSON.stringify(x).toLowerCase().includes(q));
+$('#crows').innerHTML=d.map(x=>`<div class="dom"><h3>${esc(x.nom)}</h3><p>${esc(x.description)}</p>${ul(x.realisations)}</div>`).join('')||'<p class="mut">Aucun résultat.</p>';
+$$('#fil button').forEach(b=>b.classList.toggle('on',b.dataset.d===dom))}
+$('#fil').innerHTML=[['tous','Tous les domaines'],...C.competences.domaines.map(x=>[x.id,x.nom])].map(x=>`<button data-d="${x[0]}">${esc(x[1])}</button>`).join('');
+$$('#fil button').forEach(b=>b.onclick=()=>{dom=b.dataset.d;comp()});$('#q').oninput=comp;comp();
+function exp(i){const e=C.experiences[i];$('#edet').innerHTML=`<div class="card"><span class="tag">${esc(e.meta)}</span><h3>${esc(e.titre)}</h3><p>${esc(e.texte)}</p>${ul(e.points)}${fig(e.images)}</div>`;$$('#etabs button').forEach((b,j)=>b.classList.toggle('on',j===i))}
+$('#etabs').innerHTML=C.experiences.map((e,i)=>`<button>${esc(e.titre)}</button>`).join('');$$('#etabs button').forEach((b,i)=>b.onclick=()=>exp(i));exp(0);
+function sc(i){const s=C.atelier.scenarios[i];$('#sdet').innerHTML=`<div class="card"><p><b>Mise en situation :</b> ${esc(s.situation)}</p>${s.options.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o.texte)}</button>`).join('')}<div class="fb" hidden></div></div>`;
+$$('#sdet .opt').forEach(b=>b.onclick=()=>{const o=s.options[b.dataset.j],f=$('#sdet .fb');f.hidden=false;f.innerHTML='<b>'+esc(o.titre)+'</b> '+esc(o.retour)});$$('#stabs button').forEach((b,j)=>b.classList.toggle('on',j===i))}
+$('#stabs').innerHTML=C.atelier.scenarios.map(s=>`<button>${esc(s.nom)}</button>`).join('');$$('#stabs button').forEach((b,i)=>b.onclick=()=>sc(i));sc(0);
+function view(){const h=location.hash.slice(1),id=ids.includes(h)?h:'accueil';ids.forEach(i=>$('#'+i).hidden=i!==id);$$('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id));scrollTo(0,0)}
+addEventListener('hashchange',view);view();
+</script></body></html>
